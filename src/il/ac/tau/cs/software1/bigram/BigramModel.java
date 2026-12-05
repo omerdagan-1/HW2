@@ -80,7 +80,7 @@ public class BigramModel {
      * @post: mVocabulary = prev(mVocabulary)
      * @post: mBigramCounts = prev(mBigramCounts)
      */
-    public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 
+    public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
         String[] tempArr = new String[MAX_VOCABULARY_SIZE];
         int wordsCounter = 0;
         String textLine;
@@ -95,6 +95,9 @@ public class BigramModel {
                     if (word != null && findIndex(tempArr, word) == ELEMENT_NOT_FOUND) {
                         tempArr[wordsCounter] = word;
                         wordsCounter++;
+                        if (wordsCounter == MAX_VOCABULARY_SIZE) {
+                            break;
+                        }                        
                     }
                 }
             }
