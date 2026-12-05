@@ -102,16 +102,11 @@ public class BigramModel {
                 }
             }
         }
-        if (wordsCounter == 0) {
-            return new String[0];
-        }
-        else {
-            String[] finalArr = new String[wordsCounter];
+        String[] finalArr = new String[wordsCounter];
             for (int i =  0; i < wordsCounter; i++) {
                 finalArr[i] = tempArr[i];
             }
-            return finalArr;
-        }        
+            return finalArr;       
     }
 
     /*
