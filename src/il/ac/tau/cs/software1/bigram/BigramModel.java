@@ -2,6 +2,8 @@ package il.ac.tau.cs.software1.bigram;
 
 import java.io.IOException;
 import java.util.Locale;
+import java.io.BufferedReader;
+import java.io.FileReader;
 
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
@@ -78,9 +80,35 @@ public class BigramModel {
      * @post: mVocabulary = prev(mVocabulary)
      * @post: mBigramCounts = prev(mBigramCounts)
      */
-    public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+    public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 
+        String[] tempArr = new String[MAX_VOCABULARY_SIZE];
+        int wordsCounter = 0;
+        String textLine;
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            while ((textLine = reader.readLine()) != null) {
+                if (wordsCounter == MAX_VOCABULARY_SIZE) {
+                    break;
+                }
+                String[] words = textLine.trim().split("\\s+");
+                for (int i = 0; i < words.length; i++) {
+                    String word = normalizeWord(words[i]);
+                    if (word != null && findIndex(tempArr, word) == ELEMENT_NOT_FOUND) {
+                        tempArr[wordsCounter] = word;
+                        wordsCounter++;
+                    }
+                }
+            }
+        }
+        if (wordsCounter == 0) {
+            return new String[0];
+        }
+        else {
+            String[] finalArr = new String[wordsCounter];
+            for (int i =  0; i < wordsCounter; i++) {
+                finalArr[i] = tempArr[i];
+            }
+            return finalArr;
+        }        
     }
 
     /*
