@@ -16,6 +16,7 @@ public class NaiveInventory implements Inventory {
 
 	@Override
 	public void collect(Collectible collectible) {
+		// Double the capacity when full, preserving collection order.
 		if (storedCollect == collectibles.length) {
 			Collectible[] tempArr = new Collectible[2 * collectibles.length];
 			for (int i = 0; i < collectibles.length; i++) {
@@ -30,6 +31,7 @@ public class NaiveInventory implements Inventory {
 	@Override
 	public float getTotalWeight() {
 		float weight = 0.f;
+		// Only the first storedCollect entries contain collected items.
 		for (int i = 0; i < storedCollect; i++) {
 			weight += collectibles[i].getWeight();
 		}
@@ -40,7 +42,8 @@ public class NaiveInventory implements Inventory {
 	public int getCurrentCount() {
 		return storedCollect;
 	}
-
+	
+	// Return the backing array itself, as required by the assignment.
 	public Collectible[] getCollArr() {
 		return collectibles;
 	}

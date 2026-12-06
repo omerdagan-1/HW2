@@ -40,7 +40,9 @@ public class PacmanPlayer extends PacmanGameObject {
 		}
 		else if (other instanceof PacmanBonus) {
 			PacmanBonus bonus = (PacmanBonus) other;
+			// Include the new item's weight; reaching the limit exactly is allowed.
 			if (inventoryComponent.getInventory().getTotalWeight() + bonus.getWeight() <= inventoryComponent.getMaxWeight()) {
+				// Keep the bonus alive, but move it off-screen and store it in the inventory.
 				bonus.getTransformComponent().position = inventoryComponent.getInventoryPosition();
 				inventoryComponent.getInventory().collect(bonus);
 				addScore(bonus.bonusScore);
