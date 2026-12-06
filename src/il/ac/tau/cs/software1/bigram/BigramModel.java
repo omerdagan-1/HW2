@@ -83,6 +83,7 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
+        // Collect words in first-appearance order, then copy to an exact-sized array.
         String[] tempArr = new String[MAX_VOCABULARY_SIZE];
         int wordsCounter = 0;
         String textLine;
@@ -94,9 +95,11 @@ public class BigramModel {
                 String[] words = textLine.trim().split("\\s+");
                 for (int i = 0; i < words.length; i++) {
                     String word = normalizeWord(words[i]);
+                    // Add only legal normalized words that have not appeared before.
                     if (word != null && findIndex(tempArr, word) == ELEMENT_NOT_FOUND) {
                         tempArr[wordsCounter] = word;
                         wordsCounter++;
+                        // Stop immediately if the vocabulary fills up in the middle of a line.
                         if (wordsCounter == MAX_VOCABULARY_SIZE) {
                             break;
                         }                        
@@ -105,10 +108,10 @@ public class BigramModel {
             }
         }
         String[] finalArr = new String[wordsCounter];
-            for (int i =  0; i < wordsCounter; i++) {
-                finalArr[i] = tempArr[i];
-            }
-            return finalArr;       
+        for (int i =  0; i < wordsCounter; i++) {
+            finalArr[i] = tempArr[i];
+        }
+        return finalArr;       
     }
 
     /*
@@ -119,11 +122,13 @@ public class BigramModel {
         int[][] resArr = new int[vocabulary.length][vocabulary.length];
         String textLine;
         try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            // Count adjacent tokens within each line; pairs cannot cross line boundaries.
             while ((textLine = reader.readLine()) != null) {
                 String[] words = textLine.trim().split("\\s+");
                 for (int i = 0; i < words.length-1; i++) {
                     int currWord = findIndex(vocabulary, normalizeWord(words[i]));
                     int nextWord = findIndex(vocabulary, normalizeWord(words[i+1]));
+                    // Invalid or unknown tokens break adjacency rather than being skipped.
                     if (currWord != ELEMENT_NOT_FOUND && nextWord != ELEMENT_NOT_FOUND) {
                         resArr [currWord][nextWord] += 1;
                     }
@@ -147,6 +152,7 @@ public class BigramModel {
             }
         }
         try (BufferedWriter countsWriter = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX))) {
+            // Write only nonzero counts, ordered by row and then column.
             for (int i = 0; i < mVocabulary.length; i++) {
                 for (int j = 0; j < mVocabulary.length; j++) {
                     if (mBigramCounts[i][j] != 0) {
@@ -167,12 +173,14 @@ public class BigramModel {
             String[] numOfWords = vocReader.readLine().trim().split("\\s+");
             String[] vocArr = new String[Integer.parseInt(numOfWords[0])];
             while ((textLine = vocReader.readLine()) != null) {
+                // Split only at the first comma, since the word itself may contain commas.
                 String[] words = textLine.split(",", 2);
                 vocArr[Integer.parseInt(words[0])] = words[1];
             }
             mVocabulary = vocArr;
         }
         try (BufferedReader countsReader = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX))) {
+            // Create a fresh matrix; counts omitted from the file remain zero.
             int[][] countsArr = new int[mVocabulary.length][mVocabulary.length];
             while ((textLine = countsReader.readLine()) != null) {
                 String[] words = textLine.split("[,:]");
@@ -194,11 +202,14 @@ public class BigramModel {
         }
         String[] words = sentence.trim().split("\\s+");
         int currWord = findIndex(mVocabulary, words[0]);
+        // Reject an unknown first word; a known single word needs no pair checks.
         if (currWord == ELEMENT_NOT_FOUND) {
             return false;
         }
         for (int i = 0; i < words.length - 1; i++) {
             int nextWord = findIndex(mVocabulary, words[i+1]);
+            // Short-circuit evaluation prevents indexing with ELEMENT_NOT_FOUND.
+            // currWord is valid because the first word and every preceding pair were checked.
             if (nextWord == ELEMENT_NOT_FOUND || mBigramCounts[currWord][nextWord] == 0) {
                 return false;
             }
